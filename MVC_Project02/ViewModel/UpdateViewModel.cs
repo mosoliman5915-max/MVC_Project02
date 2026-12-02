@@ -2,7 +2,7 @@
 
 namespace MVC_Project02.ViewModel
 {
-    ublic class UpdateViewModel
+    public class UpdateViewModel
     {
         public int Id { get; set; }
 

@@ -1,39 +1,25 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using MVC_Project02.Repositories.Interfaces;
+using MVC_Project02.Services.Interfaces;
 using MVC_Project02.ViewModel;
 
 namespace MVC_Project02.Controllers
 {
     public class PlanController : Controller
     {
-        private readonly IPlanRepository _planRepository;
+        private readonly IPlanServices _planServices;
         private readonly IMembershipRepository _membershipRepository;
 
-        public PlanController(IPlanRepository planRepository, IMembershipRepository membershipRepository)
+        public PlanController(IPlanServices planServices, IMembershipRepository membershipRepository)
         {
-            _planRepository = planRepository;
+            _planServices = planServices;
             _membershipRepository = membershipRepository;
         }
 
         #region Index
-        public async Task<IActionResult> Index(CancellationToken ct)
+        public async Task<IActionResult> Index()
         {
-            var plans = await _planRepository.GetAllAsync();
-
-            var planViewModels = new List<ViewModel.PlanViewModel>();
-            foreach (var p in plans)
-            {
-                planViewModels.Add(new ViewModel.PlanViewModel
-                {
-                    Id = p.Id,
-                    Name = p.Name,
-                    Price = p.Price,
-                    DurationDays = p.DurationDays,
-                    Description = p.Description,
-                    IsActive = p.IsActive,
-                    IsLocked = await HasCurrentMembership(p.Id, ct)
-                });
-            }
+            var planViewModels = await _planServices.GetAllPlansAsync();
 
             return View(planViewModels);
         }
@@ -42,104 +28,69 @@ namespace MVC_Project02.Controllers
         #region Edit
         #region Get
         [HttpGet]
-        public async Task<IActionResult> Edit(int id, CancellationToken ct)
+        public async Task<IActionResult> Edit([FromRoute] int id, CancellationToken ct)
         {
-            var plan = await _planRepository.GetByIdAsync(id, ct);
-            if (plan == null)
+            if (id <= 0)
             {
-                TempData["ErrorMessage"] = "Plan not found.";
+                TempData["ErrorMessage"] = "PLan cannot be edited.";
                 return RedirectToAction(nameof(Index));
             }
-
-            if (!plan.IsActive)
+            var Planresult = await _planServices.GetPlanToUpdateAsync(id, ct);
+            if (Planresult == null)
             {
-                TempData["ErrorMessage"] = "Inactive plans can't be edited.";
+                TempData["ErrorMessage"] = "Plan cannot be edited.";
                 return RedirectToAction(nameof(Index));
             }
-
-            if (await HasCurrentMembership(id, ct))
+            else
             {
-                TempData["ErrorMessage"] = "Cannot edit a plan that has active or upcoming memberships.";
-                return RedirectToAction(nameof(Index));
+                return View(Planresult);
             }
-
-            var viewModel = new ViewModel.UpdateViewModel
-            {
-                Id = plan.Id,
-                PlanName = plan.Name,
-                Price = plan.Price,
-                DurationDays = plan.DurationDays,
-                Description = plan.Description
-            };
-            return View(viewModel);
         }
         #endregion
 
-        #region Post
-        [HttpPost, ValidateAntiForgeryToken]
-        public async Task<IActionResult> Edit(int id, UpdateViewModel viewModel, CancellationToken ct)
+            #region Post
+            [HttpPost, ValidateAntiForgeryToken]
+            public async Task<IActionResult> Edit([FromRoute] int id, UpdateViewModel UpdatePlan, CancellationToken ct)
+            {
+                if (!ModelState.IsValid)
+                {
+                    return View(UpdatePlan);
+                }
+                var UpdatePlanresult = await _planServices.UpdatePlanAsync(id, UpdatePlan, ct);
+                if (UpdatePlanresult)
+                {
+                    TempData["SuccessMessage"] = "Plan Updated Successfully.";
+                    return RedirectToAction(nameof(Index));
+                }
+                else
+                {
+                    ModelState.AddModelError(string.Empty, "Plan cannot be updated.");
+                    return View(UpdatePlan);
+                }
+            }
+        
+    
+
+            #endregion
+        #endregion
+    [HttpPost]
+        public async Task<IActionResult> ToggleStatus([FromRoute] int id, CancellationToken ct)
         {
-            if (id != viewModel.Id)
-                return BadRequest();
 
-            if (!ModelState.IsValid)
-                return View(viewModel);
 
-            var plan = await _planRepository.GetByIdAsync(id, ct);
-            if (plan == null)
-            {
-                TempData["ErrorMessage"] = "Plan not found.";
-                return RedirectToAction(nameof(Index));
-            }
+            var result = await _planServices.ToogleStatusAsync(id, ct);
+            if(result)
+            
+                TempData["SuccessMessage"] = "Plan status updated successfully.";
+            
+            else
+            
+                TempData["ErrorMessage"] = "Plan status cannot be updated.";
 
-            if (!plan.IsActive || await HasCurrentMembership(id, ct))
-            {
-                TempData["ErrorMessage"] = "This plan is locked and can't be edited.";
-                return RedirectToAction(nameof(Index));
-            }
 
-            // الاسم مش بيتعدل
-            plan.Price = viewModel.Price;
-            plan.DurationDays = viewModel.DurationDays;
-            plan.Description = viewModel.Description;
+          return RedirectToAction(nameof(Index));
 
-            await _planRepository.UpdateAsync(plan, ct);   // عدّل الاسم لو مختلف عندك
 
-            TempData["SuccessMessage"] = "Plan updated successfully.";
-            return RedirectToAction(nameof(Index));
         }
-        #endregion
-        #endregion
-
-        #region ToggleStatus
-        [HttpPost, ValidateAntiForgeryToken]
-        public async Task<IActionResult> ToggleStatus(int id, CancellationToken ct)
-        {
-            var plan = await _planRepository.GetByIdAsync(id, ct);
-            if (plan == null)
-            {
-                TempData["ErrorMessage"] = "Plan not found.";
-                return RedirectToAction(nameof(Index));
-            }
-
-            // التعطيل بس هو اللي بيتقفل، التفعيل مسموح دايماً
-            if (plan.IsActive && await HasCurrentMembership(id, ct))
-            {
-                TempData["ErrorMessage"] = "Plan has active or upcoming memberships and can't be deactivated.";
-                return RedirectToAction(nameof(Index));
-            }
-
-            plan.IsActive = !plan.IsActive;
-            await _planRepository.UpdateAsync(plan, ct);   // عدّل الاسم لو مختلف عندك
-
-            TempData["SuccessMessage"] = plan.IsActive ? "Plan activated." : "Plan deactivated.";
-            return RedirectToAction(nameof(Index));
-        }
-        #endregion
-
-        #region Helpers
-        private Task<bool> HasCurrentMembership(int planId, CancellationToken ct) =>
-            _membershipRepository.AnyAsync(m => m.PlanId == planId && m.EndDate > DateTime.Now, ct);
-        #endregion
     }
-}
+    }
