@@ -8,5 +8,6 @@ namespace MVC_Project02.Repositories.Interfaces
 
         Task<bool>AnyAsync(Expression<Func<MemberShip, bool>> predicate,CancellationToken ct = default);
 
+
     }
 }

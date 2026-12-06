@@ -1,7 +1,7 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using MVC_Project02.Repositories.Interfaces;
 using MVC_Project02.Services.Interfaces;
-using MVC_Project02.ViewModel;
+using MVC_Project02.ViewModel.Plan;
 
 namespace MVC_Project02.Controllers
 {
@@ -19,6 +19,8 @@ namespace MVC_Project02.Controllers
         #region Index
         public async Task<IActionResult> Index()
         {
+
+
             var planViewModels = await _planServices.GetAllPlansAsync();
 
             return View(planViewModels);

@@ -31,7 +31,7 @@
                 </a>
 
                 <div class="nav-title">PEOPLE</div>
-                <a class="nav-item @(ctrl == "Members" ? "active" : "")" asp-controller="Members" asp-action="Index">
+                <a class="nav-item @(ctrl == "Member" ? "active" : "")" asp-controller="Member" asp-action="Index">
                     <i class="bi bi-people"></i> Members
                 </a>
                 <a class="nav-item @(ctrl == "Trainers" ? "active" : "")" asp-controller="Trainers" asp-action="Index">
@@ -39,7 +39,7 @@
                 </a>
 
                 <div class="nav-title">GYM</div>
-                <a class="nav-item @(ctrl == "Plans" ? "active" : "")" asp-controller="Plan" asp-action="Plan">
+                <a class="nav-item @(ctrl == "Plan" ? "active" : "")" asp-controller="Plan" asp-action="Index">
                     <i class="bi bi-tag"></i> Plans
                 </a>
                 <a class="nav-item @(ctrl == "Memberships" ? "active" : "")" asp-controller="Memberships" asp-action="Index">
@@ -60,7 +60,7 @@
         <div class="main">
             <header class="topbar">
                 <div class="breadcrumb-x">
-                    <a asp-controller="Home" asp-action="Index"><i class="bi bi-house"></i></a>
+                    <a asp-controller="Dashboard" asp-action="Index"><i class="bi bi-house"></i></a>
                     <span class="sep">/</span>
                     <span>@ViewData["Title"]</span>
                 </div>

@@ -2,6 +2,7 @@
 using MVC_Project02.Repositories.Interfaces;
 using MVC_Project02.Services.Interfaces;
 using MVC_Project02.ViewModel;
+using MVC_Project02.ViewModel.Plan;
 
 namespace MVC_Project02.Services.Classes
 {
@@ -18,7 +19,7 @@ namespace MVC_Project02.Services.Classes
 
         public async Task<IEnumerable<PlanViewModel>> GetAllPlansAsync(CancellationToken ct = default)
         {
-            var plans = await _planRepository.GetAllAsync(ct);
+            var plans = await _planRepository.GetAllAsync(ct: ct);
 
             return plans.Select(p => new PlanViewModel
             {
@@ -89,6 +90,7 @@ namespace MVC_Project02.Services.Classes
         // دالة مساعدة موحدة لمنع تكرار الكود
         private async Task<bool> HasActiveMembershipAsync(int planId, CancellationToken ct)
         {
+            var now = DateTime.UtcNow;
             return await _membershipRepository.AnyAsync(
                 m => m.PlanId == planId && m.EndDate > DateTime.UtcNow,
                 ct
