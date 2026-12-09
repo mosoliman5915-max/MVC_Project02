@@ -13,5 +13,7 @@ namespace MVC_Project02.Services.Interfaces
 
         Task<UpdateMemberViewModel?> GetMemberToUpdateAsync(int memberId, CancellationToken ct = default);
         Task<bool> UpdateMemberDetailsAsync(int memberId, UpdateMemberViewModel model, CancellationToken ct = default);
+    Task<bool> RemoveMemberAsync(int memberId, CancellationToken ct = default);
+
     }
 }

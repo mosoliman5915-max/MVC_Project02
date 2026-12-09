@@ -1,6 +1,8 @@
 ﻿@model UpdateMemberViewModel
 @{
     ViewData["Title"] = "Edit member";
+    var memberIdValue = Context.Request.Query["memberId"].FirstOrDefault()
+                        ?? ViewContext.RouteData.Values["id"]?.ToString();
 }
 
 <div class="page-head">
@@ -10,7 +12,8 @@
     </div>
 </div>
 
-<form asp-action="Edit" method="post" class="card-r form-card">
+<form asp-action="Edit" asp-route-memberId="@memberIdValue" method="post" class="card-r form-card">
+    <input type="hidden" name="memberId" value="@memberIdValue" />
     <input type="hidden" asp-for="Name" />
     <div asp-validation-summary="ModelOnly" class="form-alert"></div>
 

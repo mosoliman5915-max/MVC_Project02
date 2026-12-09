@@ -24,11 +24,14 @@ namespace MVC_Project02
             options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
             builder.Services.AddScoped<IPlanRepository,PlanRepository>();
             builder.Services.AddScoped<IMembershipRepository, MembershipRepository>();
+            builder.Services.AddScoped(typeof(IGenericRipository<>), typeof(GenericRipository<>));
 
             builder.Services.AddScoped<IPlanServices, PlanService>();
             builder.Services.AddScoped<IMemberRipository, MemberRepository>();
 
             builder.Services.AddScoped<IMemberService, MemberService>();
+            builder.Services.AddScoped<IMembershipService, MembershipService>();
+
             builder.Services.AddAutoMapper(config=>
             {
                 config.AddProfile(new MappingProfile());
