@@ -1,9 +1,7 @@
 ﻿using AutoMapper;
-using AutoMapper.Execution;
 using MVC_Project02.Entities;
 using MVC_Project02.ViewModel.Members;
 using MVC_Project02.ViewModel.Membership;
-using System.Security.Cryptography;
 
 namespace MVC_Project02.Profiles
 {
@@ -12,6 +10,7 @@ namespace MVC_Project02.Profiles
         public MappingProfile()
         {
             MapMember();
+            MapMembership();
         }
 
         private void MapMember()
@@ -20,12 +19,20 @@ namespace MVC_Project02.Profiles
                 .ForMember(dest => dest.Gender, opt => opt.MapFrom(src => src.Gender.ToString()));
 
             CreateMap<Member, MemberDetailsViewModel>()
-                .ForMember(dest => dest.Address, opt => opt.MapFrom(s => $" {s.Address.BuildingNumber} - {s.Address.Street} - {s.Address.City}"))
-                .ForMember(dest => dest.PlanName, opt => opt.MapFrom(s => s.MemberSubscription.Select(mp => mp.Plan.Name).FirstOrDefault()))
-                .ForMember(dest => dest.MemberShipStartDate, opt => opt.MapFrom(s => s.MemberSubscription.Any()
-                    ? s.MemberSubscription.First().StartDate.ToShortDateString() : null))
-                .ForMember(d => d.MemberShipEndDate, o => o.MapFrom(s => s.MemberSubscription.Any()
-                    ? s.MemberSubscription.First().EndDate.ToShortDateString() : null))
+                .ForMember(dest => dest.Address, opt => opt.MapFrom(s => s.Address != null
+                    ? $"{s.Address.BuildingNumber} - {s.Address.Street} - {s.Address.City}"
+                    : string.Empty))
+                .ForMember(dest => dest.PlanName, opt => opt.MapFrom(s => s.MemberSubscription != null
+                    ? s.MemberSubscription.Where(mp => mp.Plan != null).Select(mp => mp.Plan.Name).FirstOrDefault()
+                    : null))
+                .ForMember(dest => dest.MemberShipStartDate, opt => opt.MapFrom(s =>
+                    s.MemberSubscription != null && s.MemberSubscription.Any()
+                        ? s.MemberSubscription.First().StartDate.ToShortDateString()
+                        : null))
+                .ForMember(d => d.MemberShipEndDate, o => o.MapFrom(s =>
+                    s.MemberSubscription != null && s.MemberSubscription.Any()
+                        ? s.MemberSubscription.First().EndDate.ToShortDateString()
+                        : null))
                 .ForMember(d => d.MembershipStatus, o => o.Ignore());
 
             CreateMap<CreateMemberViewModel, Member>()
@@ -54,16 +61,15 @@ namespace MVC_Project02.Profiles
                     dest.UpdatedAt = DateTime.UtcNow;
                 });
         }
-    
-    private void MapMembership()
-    {
-      CreateMap<MemberShip, MembershipViewModel>()
-        .ForMember(dest => dest.MemberName, opt => opt.MapFrom(src => src.Member.Name))
-        .ForMember(dest => dest.PlanName, opt => opt.MapFrom(src => src.Plan.Name))
-        .ForMember(dest => dest.Status, opt => opt.MapFrom(src =>
-            src.StartDate <= DateTime.Now && src.EndDate >= DateTime.Now ? "Active" :
-            src.StartDate > DateTime.Now ? "Upcoming" : "Expired"));
 
+        private void MapMembership()
+        {
+            CreateMap<MemberShip, MembershipViewModel>()
+                .ForMember(dest => dest.MemberName, opt => opt.MapFrom(src => src.Member != null ? src.Member.Name : string.Empty))
+                .ForMember(dest => dest.PlanName, opt => opt.MapFrom(src => src.Plan != null ? src.Plan.Name : string.Empty))
+                .ForMember(dest => dest.Status, opt => opt.MapFrom(src =>
+                    src.StartDate <= DateTime.Now && src.EndDate >= DateTime.Now ? "Active" :
+                    src.StartDate > DateTime.Now ? "Upcoming" : "Expired"));
         }
-
+    }
 }

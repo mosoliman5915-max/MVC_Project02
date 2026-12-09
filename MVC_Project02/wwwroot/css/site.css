@@ -849,3 +849,69 @@ body {
     }
 
 
+
+/* =========================================================
+   OVERRIDE BOOTSTRAP PRIMARY TO DEEP NAVY (MATCH SIDEBAR)
+   ========================================================= */
+
+
+
+
+:root {
+    --bs-primary: #1e3a8a;
+    --bs-primary-rgb: 30, 58, 138;
+    --bs-link-color: #1e3a8a;
+    --bs-link-hover-color: #172554;
+}
+
+/* Primary Buttons (Add New Member, Add Trainer, Save, etc.) */
+.btn-primary {
+    --bs-btn-bg: #1e3a8a;
+    --bs-btn-border-color: #1e3a8a;
+    --bs-btn-hover-bg: #172554;
+    --bs-btn-hover-border-color: #172554;
+    --bs-btn-active-bg: #0f172a;
+    --bs-btn-active-border-color: #0f172a;
+    --bs-btn-disabled-bg: #1e3a8a;
+    --bs-btn-disabled-border-color: #1e3a8a;
+    background: linear-gradient(135deg, #172554 0%, #1e3a8a 100%) !important;
+    border-color: #172554 !important;
+    box-shadow: 0 4px 12px rgba(23, 37, 84, 0.25);
+    transition: all 0.2s ease;
+}
+
+    .btn-primary:hover {
+        background: linear-gradient(135deg, #0f172a 0%, #172554 100%) !important;
+        transform: translateY(-1px);
+        box-shadow: 0 6px 16px rgba(23, 37, 84, 0.35);
+    }
+
+/* Outline Primary Buttons (Edit icons, etc.) */
+.btn-outline-primary {
+    --bs-btn-color: #1e3a8a;
+    --bs-btn-border-color: #1e3a8a;
+    --bs-btn-hover-bg: #1e3a8a;
+    --bs-btn-hover-border-color: #1e3a8a;
+    --bs-btn-active-bg: #172554;
+    --bs-btn-active-border-color: #172554;
+}
+
+/* Text, Icons, Avatars & Profile Banners */
+.text-primary {
+    color: #1e3a8a !important;
+}
+
+.bg-primary {
+    background-color: #172554 !important;
+}
+
+    .bg-primary.bg-gradient {
+        background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%) !important;
+    }
+
+/* Form Inputs Focus Glow */
+.form-control:focus,
+.form-select:focus {
+    border-color: #1e3a8a;
+    box-shadow: 0 0 0 0.25rem rgba(30, 58, 138, 0.18);
+}

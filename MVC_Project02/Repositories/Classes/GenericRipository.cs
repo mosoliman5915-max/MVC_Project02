@@ -67,7 +67,7 @@ namespace MVC_Project02.Repositories.Classes
 
 
             }
-            catch (DbUpdateException ex)
+            catch (DbUpdateException )
             {
                 return 0;
             }
