@@ -2,6 +2,7 @@
 using MVC_Project02.Context;
 using MVC_Project02.Entities;
 using MVC_Project02.Repositories.Interfaces;
+using System.Linq.Expressions;
 
 namespace MVC_Project02.Repositories.Classes
 {
@@ -32,7 +33,7 @@ namespace MVC_Project02.Repositories.Classes
             }
         }
 
-        public async Task<IEnumerable<Plan>> GetAllAsync(CancellationToken ct = default)
+        public async Task<IEnumerable<Plan>> GetAllAsync(Expression<Func<Plan, bool>>? predicate = null , CancellationToken ct = default)
         {
 return await _context.plans.AsNoTracking().ToListAsync(ct); 
         }

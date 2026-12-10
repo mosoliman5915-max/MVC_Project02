@@ -65,11 +65,15 @@ namespace MVC_Project02.Profiles
         private void MapMembership()
         {
             CreateMap<MemberShip, MembershipViewModel>()
-                .ForMember(dest => dest.MemberName, opt => opt.MapFrom(src => src.Member != null ? src.Member.Name : string.Empty))
-                .ForMember(dest => dest.PlanName, opt => opt.MapFrom(src => src.Plan != null ? src.Plan.Name : string.Empty))
-                .ForMember(dest => dest.Status, opt => opt.MapFrom(src =>
-                    src.StartDate <= DateTime.Now && src.EndDate >= DateTime.Now ? "Active" :
-                    src.StartDate > DateTime.Now ? "Upcoming" : "Expired"));
+                .ForMember(dest => dest.MemberName, opt => opt.MapFrom(src => src.Member.Name))
+                .ForMember(dest => dest.PlanName, opt => opt.MapFrom(src => src.Plan.Name));
+
+            CreateMap<Member, MemberSelectListViewModel>();
+            CreateMap<Plan, PlanSelectListViewModel>();
+
+
+
         }
+
     }
 }

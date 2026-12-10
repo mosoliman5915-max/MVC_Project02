@@ -28,12 +28,24 @@ namespace MVC_Project02.Repositories.Classes
         }
         public async Task<DateTime> GetLatestEndDateAsync(int memberId, DateTime now, CancellationToken ct = default)
         {
+            var latestDate = await _dbcontext.memberShips
+                .Where(m => m.MemberId == memberId && m.EndDate >= now)
+                .MaxAsync(m => (DateTime?)m.EndDate, ct);
 
-            return await _dbcontext.memberShips
-                .Where(m => m.MemberId == memberId && m.EndDate > now)
-                .MaxAsync(m => (DateTime)m.EndDate, ct);
-                
+            return latestDate ?? default;
+        }
+        public async Task<bool> CancelActiveMembershipAsync(int memberId, CancellationToken ct = default)
+        {
+            var membership = await _dbcontext.memberShips
+                .Where(m => m.MemberId == memberId)
+                .OrderByDescending(m => m.EndDate)
+                .FirstOrDefaultAsync(ct);
 
+            if (membership == null)
+                return false;
+
+            membership.EndDate = DateTime.Now.AddMinutes(-1);
+            return await _dbcontext.SaveChangesAsync(ct) > 0;
         }
     }
 }
